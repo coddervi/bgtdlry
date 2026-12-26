@@ -1,7 +1,7 @@
 import SwiftUI
 struct DashboardView:View {
     @EnvironmentObject var store:DiaryStore
-    var today:Int { let w=Calendar.current.component(.weekday,from:.now); return w==1 ? 1 : min(5,w-1) }
+    var today:Int { let w=Calendar.current.component(.weekday,from:.now); return w==1 ? 0 : min(5,w-1) }
     var body:some View {
         NavigationStack {
             ScrollView {
@@ -13,10 +13,10 @@ struct DashboardView:View {
                     }
                     DemoTag()
                     HStack {
-                        metric("Уроков",value:"\(store.lessons.filter{$0.day==today}.count",icon:"calendar")
+                        metric("Уроков",value:"\(store.lessons.filter{$0.day==today}.count)",icon:"calendar")
                         metric("Заданий",value:"\(store.homework.count)",icon:"book")
                     }
-                    if let lesson=store.lessons.first(where:{$0.day==today}) {
+                    if let lesson=store.lessons.filter({$0.day==today}).sorted(by:{$0.number<$1.number}).first {
                         DiaryCard {
                             Text("БЛИЖАЙШИЙ УРОК").font(.caption.bold()).foregroundStyle(DiaryTheme.muted)
                             HStack {
